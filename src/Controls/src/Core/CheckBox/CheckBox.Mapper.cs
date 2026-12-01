@@ -11,7 +11,6 @@ namespace Microsoft.Maui.Controls
 	{
 		static CheckBox()
 		{
-			IsCheckedProperty.CoerceValueAfterPropertyChanging = true;
 			// Register dependency: Command depends on CommandParameter for CanExecute evaluation
 			// See https://github.com/dotnet/maui/issues/31939
 			CommandProperty.DependsOn(CommandParameterProperty);

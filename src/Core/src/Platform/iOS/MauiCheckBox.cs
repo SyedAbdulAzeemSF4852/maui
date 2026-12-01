@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using CoreGraphics;
-using Foundation;
 using Microsoft.Maui.Graphics;
 using ObjCRuntime;
 using UIKit;
@@ -24,7 +23,8 @@ namespace Microsoft.Maui.Platform
 		UIAccessibilityTrait _accessibilityTraits;
 
 		Color? _tintColor;
-		bool? _isChecked = false;
+		bool _isChecked;
+		bool _isIndeterminate;
 		bool _isEnabled;
 		bool _disposed;
 
@@ -51,27 +51,46 @@ namespace Microsoft.Maui.Platform
 			TouchUpInside += OnTouchUpInside;
 		}
 
+		// Raised instead of flipping IsChecked when UsesManagedToggle is set (used by TriStateCheckboxHandler).
+		internal event EventHandler? ToggleRequested
+		{
+			add => _weakEventManager.AddEventHandler(value);
+			remove => _weakEventManager.RemoveEventHandler(value);
+		}
+
+		internal bool UsesManagedToggle { get; set; }
+
 		void OnTouchUpInside(object? sender, EventArgs e)
 		{
-			if (!Enabled)
+			if (UsesManagedToggle)
 			{
+				_weakEventManager.HandleEvent(this, e, nameof(ToggleRequested));
 				return;
 			}
 
-			IsChecked = IsChecked switch
-			{
-				false => true,
-				true when IsThreeState => null,
-				_ => false
-			};
+			IsChecked = !IsChecked;
 			_weakEventManager.HandleEvent(this, e, nameof(CheckedChanged));
+		}
+
+		// When true, the indeterminate (dash) glyph is displayed regardless of IsChecked.
+		internal bool IsIndeterminate
+		{
+			get => _isIndeterminate;
+			set
+			{
+				if (value == _isIndeterminate)
+				{
+					return;
+				}
+
+				_isIndeterminate = value;
+				UpdateDisplay();
+			}
 		}
 
 		internal float MinimumViewSize { get; set; }
 
-		/// <summary>Gets or sets the checked state, or null for indeterminate.</summary>
-		/// <remarks>State changes crossfade when attached to a window unless Reduce Motion is enabled.</remarks>
-		public bool? IsChecked
+		public bool IsChecked
 		{
 			get => _isChecked;
 			set
@@ -80,23 +99,9 @@ namespace Microsoft.Maui.Platform
 					return;
 
 				_isChecked = value;
-				if (Window != null && !UIAccessibility.IsReduceMotionEnabled)
-				{
-					UIView.Transition(this, 0.2,
-						UIViewAnimationOptions.TransitionCrossDissolve |
-						UIViewAnimationOptions.BeginFromCurrentState |
-						UIViewAnimationOptions.AllowUserInteraction,
-						UpdateDisplay, static () => { });
-				}
-				else
-				{
-					UpdateDisplay();
-				}
+				UpdateDisplay();
 			}
 		}
-
-		/// <summary>Gets or sets whether user activation cycles through checked, indeterminate, and unchecked states.</summary>
-		public bool IsThreeState { get; set; }
 
 		public bool IsEnabled
 		{
@@ -157,12 +162,10 @@ namespace Microsoft.Maui.Platform
 			{
 				return base.Enabled;
 			}
-
 			set
 			{
 				bool changed = base.Enabled != value;
 				base.Enabled = value;
-
 				if (changed)
 					UpdateDisplay();
 			}
@@ -174,32 +177,27 @@ namespace Microsoft.Maui.Platform
 			// and I don't know how to make it not tint them gray
 			if (!Enabled && CheckBoxTintColor != null)
 			{
-				if (IsChecked is null)
+				if (IsIndeterminate)
 				{
 					return IndeterminateDisabledAndTinted ??=
-						CreateCheckBox(CreateIndeterminateMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
+						CreateCheckBox(CreateDashMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
 				}
-
-				if (IsChecked == true)
+				if (IsChecked)
 				{
 					return CheckedDisabledAndTinted ??=
 						CreateCheckBox(CreateCheckMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
 				}
-
 				return UncheckedDisabledAndTinted ??=
 					CreateCheckBox(null).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
 			}
 
 			Checked ??= CreateCheckBox(CreateCheckMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
 			Unchecked ??= CreateCheckBox(null).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
-			Indeterminate ??= CreateCheckBox(CreateIndeterminateMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
-
-			return IsChecked switch
+			if (IsIndeterminate)
 			{
-				true => Checked,
-				false => Unchecked,
-				null => Indeterminate
-			};
+				return Indeterminate ??= CreateCheckBox(CreateDashMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
+			}
+			return IsChecked ? Checked : Unchecked;
 		}
 
 		static UIBezierPath CreateBoxPath(CGRect backgroundRect) => UIBezierPath.FromOval(backgroundRect);
@@ -231,22 +229,18 @@ namespace Microsoft.Maui.Platform
 		void RenderCheckMark(CGContext context, UIImage? check)
 		{
 			var checkedColor = CheckBoxTintUIColor;
-
 			if (checkedColor != null)
 			{
 				checkedColor.SetFill();
 				checkedColor.SetStroke();
 			}
-
 			var vPadding = LineWidth / 2;
 			var hPadding = LineWidth / 2;
 			var diameter = DefaultSize - LineWidth;
-
 			var backgroundRect = new CGRect(hPadding, vPadding, diameter, diameter);
 			var boxPath = CreateBoxPath(backgroundRect);
 			boxPath.LineWidth = LineWidth;
 			boxPath.Stroke();
-
 			if (check != null)
 			{
 				boxPath.Fill();
@@ -265,51 +259,40 @@ namespace Microsoft.Maui.Platform
 			return image;
 		}
 
-		static UIImage CreateIndeterminateMark()
-		{
-			using var renderer = new UIGraphicsImageRenderer(new CGSize(DefaultSize, DefaultSize));
-			return renderer.CreateImage((UIGraphicsImageRendererContext ctx) =>
-			{
-				var context = ctx.CGContext;
-				RenderIndeterminateMark(context);
-			});
-		}
-
-		static void RenderIndeterminateMark(CGContext context)
-		{
-			context.SaveState();
-
-			var padding = LineWidth / 2;
-			var diameter = DefaultSize - LineWidth;
-			using var markPath = CreateCheckPath();
-
-			context.TranslateCTM(padding, padding);
-			context.ScaleCTM(diameter, diameter);
-			markPath.MoveTo(new CGPoint(0.25f, 0.5f));
-			markPath.AddLineTo(new CGPoint(0.75f, 0.5f));
-			UIColor.White.SetStroke();
-			markPath.Stroke();
-
-			context.RestoreState();
-		}
-
 		static void RenderCheckMark(CGContext context)
 		{
 			context.SaveState();
-
 			var vPadding = LineWidth / 2;
 			var hPadding = LineWidth / 2;
 			var diameter = DefaultSize - LineWidth;
-
 			var checkPath = CreateCheckPath();
-
 			context.TranslateCTM(hPadding + (nfloat)(0.05 * diameter), vPadding + (nfloat)(0.1 * diameter));
 			context.ScaleCTM(diameter, diameter);
 			DrawCheckMark(checkPath);
 			UIColor.White.SetStroke();
 			checkPath.Stroke();
-
 			context.RestoreState();
+		}
+
+		static UIImage CreateDashMark()
+		{
+			using var renderer = new UIGraphicsImageRenderer(new CGSize(DefaultSize, DefaultSize));
+			var image = renderer.CreateImage((UIGraphicsImageRendererContext ctx) =>
+			{
+				var context = ctx.CGContext;
+				context.SaveState();
+				var padding = LineWidth / 2;
+				var diameter = DefaultSize - LineWidth;
+				var dashPath = CreateCheckPath();
+				context.TranslateCTM(padding, padding);
+				context.ScaleCTM(diameter, diameter);
+				dashPath.MoveTo(new CGPoint(0.27f, 0.5f));
+				dashPath.AddLineTo(new CGPoint(0.73f, 0.5f));
+				UIColor.White.SetStroke();
+				dashPath.Stroke();
+				context.RestoreState();
+			});
+			return image;
 		}
 
 		public override CGSize SizeThatFits(CGSize size)
@@ -318,7 +301,6 @@ namespace Microsoft.Maui.Platform
 			var height = Math.Max(MinimumViewSize, result.Height);
 			var width = Math.Max(MinimumViewSize, result.Width);
 			var final = Math.Min(width, height);
-
 			return new CGSize(final, final);
 		}
 
@@ -332,11 +314,11 @@ namespace Microsoft.Maui.Platform
 		{
 			if (_disposed)
 				return;
-
 			_disposed = true;
 			if (disposing)
+			{
 				TouchUpInside -= OnTouchUpInside;
-
+			}
 			base.Dispose(disposing);
 		}
 
@@ -355,13 +337,11 @@ namespace Microsoft.Maui.Platform
 				// So we return None until we detect that it's been turned on
 				if (base.AccessibilityTraits == UIAccessibilityTrait.None)
 					return UIAccessibilityTrait.None;
-
 				if (s_switchAccessibilityTraits == null ||
 					s_switchAccessibilityTraits == UIKit.UIAccessibilityTrait.None)
 				{
 					s_switchAccessibilityTraits = new UIKit.UISwitch().AccessibilityTraits;
 				}
-
 				return s_switchAccessibilityTraits ?? UIKit.UIAccessibilityTrait.None;
 			}
 		}
@@ -374,12 +354,7 @@ namespace Microsoft.Maui.Platform
 
 		public override string? AccessibilityValue
 		{
-			get => IsChecked switch
-			{
-				true => "1",
-				false => "0",
-				null => NSBundle.FromIdentifier("com.apple.UIKit")?.GetLocalizedString("Mixed") ?? "Mixed"
-			};
+			get => IsIndeterminate ? "mixed" : (IsChecked) ? "1" : "0";
 			set { }
 		}
 

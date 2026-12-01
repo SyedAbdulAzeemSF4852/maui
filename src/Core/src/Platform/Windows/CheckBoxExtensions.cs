@@ -8,28 +8,31 @@ namespace Microsoft.Maui.Platform
 	{
 		public static void UpdateIsChecked(this CheckBox platformCheckBox, ICheckBox check)
 		{
-			platformCheckBox.IsChecked = check is ICheckBox2 checkBox2 ? checkBox2.IsChecked : check.IsChecked;
+			platformCheckBox.IsChecked = check.IsChecked;
 		}
 
-		public static void UpdateForeground(this CheckBox platformCheckBox, ICheckBox check)
+		public static void UpdateForeground(this CheckBox platformCheckBox, ICheckBox check) =>
+			platformCheckBox.UpdateCheckBoxForeground(check.Foreground, _tintColorResourceKeys);
+
+		internal static void UpdateCheckBoxForeground(this CheckBox platformCheckBox, Paint? foreground, string[] tintColorResourceKeys)
 		{
-			var tintBrush = check.Foreground?.ToPlatform();
+			var tintBrush = foreground?.ToPlatform();
 
 			if (tintBrush == null)
 			{
-				platformCheckBox.Resources.RemoveKeys(_tintColorResourceKeys);
+				platformCheckBox.Resources.RemoveKeys(tintColorResourceKeys);
 				platformCheckBox.Foreground = null;
 			}
 			else
 			{
-				platformCheckBox.Resources.SetValueForAllKey(_tintColorResourceKeys, tintBrush);
+				platformCheckBox.Resources.SetValueForAllKey(tintColorResourceKeys, tintBrush);
 				platformCheckBox.Foreground = tintBrush;
 			}
 
 			platformCheckBox.RefreshThemeResources();
 		}
 
-		// ResourceKeys controlling the stroke and the checked/indeterminate fill color of the CheckBox.
+		// ResourceKeys controlling the stroke and the checked fill color of the CheckBox.
 		// https://docs.microsoft.com/en-us/windows/winui/api/microsoft.ui.xaml.controls.checkbox?view=winui-3.0#control-style-and-template
 		static readonly string[] _tintColorResourceKeys =
 		{
@@ -37,10 +40,6 @@ namespace Microsoft.Maui.Platform
 			"CheckBoxCheckBackgroundFillCheckedPointerOver",
 			"CheckBoxCheckBackgroundFillCheckedPressed",
 			"CheckBoxCheckBackgroundFillCheckedDisabled",
-			"CheckBoxCheckBackgroundFillIndeterminate",
-			"CheckBoxCheckBackgroundFillIndeterminatePointerOver",
-			"CheckBoxCheckBackgroundFillIndeterminatePressed",
-			"CheckBoxCheckBackgroundFillIndeterminateDisabled",
 			"CheckBoxCheckBackgroundStrokeUnchecked",
 			"CheckBoxCheckBackgroundStrokeUncheckedPointerOver",
 			"CheckBoxCheckBackgroundStrokeUncheckedPressed",
@@ -54,5 +53,14 @@ namespace Microsoft.Maui.Platform
 			"CheckBoxCheckBackgroundStrokeIndeterminatePressed",
 			"CheckBoxCheckBackgroundStrokeIndeterminateDisabled",
 		};
+
+		internal static readonly string[] TriStateTintColorResourceKeys =
+		[
+			.. _tintColorResourceKeys,
+			"CheckBoxCheckBackgroundFillIndeterminate",
+			"CheckBoxCheckBackgroundFillIndeterminatePointerOver",
+			"CheckBoxCheckBackgroundFillIndeterminatePressed",
+			"CheckBoxCheckBackgroundFillIndeterminateDisabled",
+		];
 	}
 }
