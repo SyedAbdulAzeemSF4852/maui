@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics.CodeAnalysis;
 using CoreGraphics;
 using Microsoft.Maui.Graphics;
@@ -162,10 +162,12 @@ namespace Microsoft.Maui.Platform
 			{
 				return base.Enabled;
 			}
+
 			set
 			{
 				bool changed = base.Enabled != value;
 				base.Enabled = value;
+
 				if (changed)
 					UpdateDisplay();
 			}
@@ -187,12 +189,14 @@ namespace Microsoft.Maui.Platform
 					return CheckedDisabledAndTinted ??=
 						CreateCheckBox(CreateCheckMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
 				}
+
 				return UncheckedDisabledAndTinted ??=
 					CreateCheckBox(null).ImageWithRenderingMode(UIImageRenderingMode.AlwaysOriginal);
 			}
 
 			Checked ??= CreateCheckBox(CreateCheckMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
 			Unchecked ??= CreateCheckBox(null).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
+
 			if (IsIndeterminate)
 			{
 				return Indeterminate ??= CreateCheckBox(CreateDashMark()).ImageWithRenderingMode(UIImageRenderingMode.AlwaysTemplate);
@@ -229,18 +233,22 @@ namespace Microsoft.Maui.Platform
 		void RenderCheckMark(CGContext context, UIImage? check)
 		{
 			var checkedColor = CheckBoxTintUIColor;
+
 			if (checkedColor != null)
 			{
 				checkedColor.SetFill();
 				checkedColor.SetStroke();
 			}
+
 			var vPadding = LineWidth / 2;
 			var hPadding = LineWidth / 2;
 			var diameter = DefaultSize - LineWidth;
+
 			var backgroundRect = new CGRect(hPadding, vPadding, diameter, diameter);
 			var boxPath = CreateBoxPath(backgroundRect);
 			boxPath.LineWidth = LineWidth;
 			boxPath.Stroke();
+
 			if (check != null)
 			{
 				boxPath.Fill();
@@ -262,15 +270,19 @@ namespace Microsoft.Maui.Platform
 		static void RenderCheckMark(CGContext context)
 		{
 			context.SaveState();
+
 			var vPadding = LineWidth / 2;
 			var hPadding = LineWidth / 2;
 			var diameter = DefaultSize - LineWidth;
+
 			var checkPath = CreateCheckPath();
+
 			context.TranslateCTM(hPadding + (nfloat)(0.05 * diameter), vPadding + (nfloat)(0.1 * diameter));
 			context.ScaleCTM(diameter, diameter);
 			DrawCheckMark(checkPath);
 			UIColor.White.SetStroke();
 			checkPath.Stroke();
+
 			context.RestoreState();
 		}
 
@@ -301,6 +313,7 @@ namespace Microsoft.Maui.Platform
 			var height = Math.Max(MinimumViewSize, result.Height);
 			var width = Math.Max(MinimumViewSize, result.Width);
 			var final = Math.Min(width, height);
+
 			return new CGSize(final, final);
 		}
 
@@ -314,11 +327,11 @@ namespace Microsoft.Maui.Platform
 		{
 			if (_disposed)
 				return;
+
 			_disposed = true;
 			if (disposing)
-			{
 				TouchUpInside -= OnTouchUpInside;
-			}
+
 			base.Dispose(disposing);
 		}
 
@@ -337,11 +350,13 @@ namespace Microsoft.Maui.Platform
 				// So we return None until we detect that it's been turned on
 				if (base.AccessibilityTraits == UIAccessibilityTrait.None)
 					return UIAccessibilityTrait.None;
+
 				if (s_switchAccessibilityTraits == null ||
 					s_switchAccessibilityTraits == UIKit.UIAccessibilityTrait.None)
 				{
 					s_switchAccessibilityTraits = new UIKit.UISwitch().AccessibilityTraits;
 				}
+
 				return s_switchAccessibilityTraits ?? UIKit.UIAccessibilityTrait.None;
 			}
 		}

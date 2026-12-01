@@ -8,10 +8,7 @@ namespace Microsoft.Maui.Handlers
 	{
 		protected override CheckBox CreatePlatformView()
 		{
-			var checkBox = new CheckBox
-			{
-				IsThreeState = false
-			};
+			var checkBox = new CheckBox();
 
 			AdjustCheckBoxForNoText(checkBox);
 
@@ -77,9 +74,7 @@ namespace Microsoft.Maui.Handlers
 		void OnChecked(object sender, RoutedEventArgs e)
 		{
 			if (sender is CheckBox platformView && VirtualView != null)
-			{
 				VirtualView.IsChecked = platformView.IsChecked == true;
-			}
 		}
 
 		internal override bool PreventGestureBubbling => true;
