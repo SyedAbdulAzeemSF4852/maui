@@ -1,6 +1,6 @@
 #nullable enable
 Microsoft.Maui.Controls.TriStateCheckbox
-Microsoft.Maui.Controls.TriStateCheckbox.CheckedChanged -> System.EventHandler<Microsoft.Maui.Controls.TriStateCheckedChangedEventArgs!>?
+Microsoft.Maui.Controls.TriStateCheckbox.CheckedChanged -> System.EventHandler<Microsoft.Maui.Controls.StateChangedEventArgs!>?
 Microsoft.Maui.Controls.TriStateCheckbox.Color.get -> Microsoft.Maui.Graphics.Color?
 Microsoft.Maui.Controls.TriStateCheckbox.Color.set -> void
 Microsoft.Maui.Controls.TriStateCheckbox.Command.get -> System.Windows.Input.ICommand?
@@ -14,9 +14,9 @@ Microsoft.Maui.Controls.TriStateCheckbox.TriState.get -> bool
 Microsoft.Maui.Controls.TriStateCheckbox.TriState.set -> void
 Microsoft.Maui.Controls.TriStateCheckbox.Toggle() -> void
 Microsoft.Maui.Controls.TriStateCheckbox.TriStateCheckbox() -> void
-Microsoft.Maui.Controls.TriStateCheckedChangedEventArgs
-Microsoft.Maui.Controls.TriStateCheckedChangedEventArgs.TriStateCheckedChangedEventArgs(bool? value) -> void
-Microsoft.Maui.Controls.TriStateCheckedChangedEventArgs.Value.get -> bool?
+Microsoft.Maui.Controls.StateChangedEventArgs
+Microsoft.Maui.Controls.StateChangedEventArgs.StateChangedEventArgs(bool? value) -> void
+Microsoft.Maui.Controls.StateChangedEventArgs.Value.get -> bool?
 const Microsoft.Maui.Controls.TriStateCheckbox.IsCheckedVisualState = "IsChecked" -> string!
 const Microsoft.Maui.Controls.TriStateCheckbox.IsIndeterminateVisualState = "IsIndeterminate" -> string!
 override Microsoft.Maui.Controls.TriStateCheckbox.ChangeVisualState() -> void

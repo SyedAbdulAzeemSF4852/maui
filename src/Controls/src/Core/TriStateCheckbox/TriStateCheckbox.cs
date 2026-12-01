@@ -110,7 +110,7 @@ namespace Microsoft.Maui.Controls
 		}
 
 		/// <summary>Occurs when the <see cref="IsChecked"/> property changes.</summary>
-		public event EventHandler<TriStateCheckedChangedEventArgs>? CheckedChanged;
+		public event EventHandler<StateChangedEventArgs>? CheckedChanged;
 
 		/// <summary>
 		/// Advances <see cref="IsChecked"/> through true -> null -> false -> true when <see cref="TriState"/> is enabled;
@@ -172,7 +172,7 @@ namespace Microsoft.Maui.Controls
 			var checkbox = (TriStateCheckbox)bindable;
 			var state = (bool?)newValue;
 
-			checkbox.CheckedChanged?.Invoke(checkbox, new TriStateCheckedChangedEventArgs(state));
+			checkbox.CheckedChanged?.Invoke(checkbox, new StateChangedEventArgs(state));
 
 			if (checkbox.Command is { } command && command.CanExecute(checkbox.CommandParameter))
 			{
