@@ -5,12 +5,15 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Windows.Foundation;
 using WBrush = Microsoft.UI.Xaml.Media.Brush;
+using WThickness = Microsoft.UI.Xaml.Thickness;
 
 namespace Microsoft.Maui.Handlers
 {
 	public partial class RefreshViewHandler : ViewHandler<IRefreshView, RefreshContainer>
 	{
 		Deferral? _refreshCompletionDeferral;
+		FrameworkElement? _refreshMarginContent;
+		WThickness _originalMargin;
 
 		protected override RefreshContainer CreatePlatformView()
 		{
@@ -163,6 +166,7 @@ namespace Microsoft.Maui.Handlers
 
 			// Store the deferral to complete the refresh later
 			_refreshCompletionDeferral = args.GetDeferral();
+			UpdateRefreshMargin();
 
 			if (VirtualView != null && !VirtualView.IsRefreshing)
 			{
@@ -172,9 +176,39 @@ namespace Microsoft.Maui.Handlers
 
 		void CompleteRefresh()
 		{
+			RestoreRefreshMargin();
 			_refreshCompletionDeferral?.Complete();
 			_refreshCompletionDeferral?.Dispose();
 			_refreshCompletionDeferral = null;
+		}
+
+		void UpdateRefreshMargin()
+		{
+			RestoreRefreshMargin();
+			if (PlatformView?.Visualizer is not { ActualHeight: > 0 } visualizer ||
+				PlatformView.Content is not DependencyObject root ||
+				root.GetFirstDescendant<ScrollViewer>()?.Content is not FrameworkElement content)
+			{
+				return;
+			}
+
+			_refreshMarginContent = content;
+			_originalMargin = content.Margin;
+			// WinUI's RefreshContainer translates content down by 80% of the visualizer height while refreshing,
+			// which pushes the bottom of the content out of the scrollable area.
+			content.Margin = new WThickness(_originalMargin.Left, _originalMargin.Top,
+				_originalMargin.Right, _originalMargin.Bottom + visualizer.ActualHeight * 0.8);
+		}
+
+		void RestoreRefreshMargin()
+		{
+			if (_refreshMarginContent is null)
+			{
+				return;
+			}
+
+			_refreshMarginContent.Margin = _originalMargin;
+			_refreshMarginContent = null;
 		}
 
 		void SetRefreshColorCallback(RefreshContainer refreshControl)
