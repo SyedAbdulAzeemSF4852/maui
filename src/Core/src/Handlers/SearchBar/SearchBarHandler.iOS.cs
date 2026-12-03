@@ -259,6 +259,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				if (VirtualView is ISearchBar virtualView)
 				{
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.SearchBar.TextPropertySet] {virtualView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(virtualView):x} nativeLength={a.SearchText?.Length ?? -1} managedLength={virtualView.Text?.Length ?? -1} equal={a.SearchText == virtualView.Text}");
 					virtualView.UpdateText(a.SearchText);
 
 					if (Handler is SearchBarHandler handler)
@@ -284,6 +285,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				if (Handler?.QueryEditor is UITextField textField && VirtualView is ISearchBar virtualView)
 				{
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.SearchBar.EditingChanged] {virtualView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(virtualView):x} nativeLength={textField.Text?.Length ?? -1} managedLength={virtualView.Text?.Length ?? -1} equal={textField.Text == virtualView.Text}");
 					virtualView.UpdateText(textField.Text);
 				}
 

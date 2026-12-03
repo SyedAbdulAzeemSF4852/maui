@@ -10,6 +10,7 @@ namespace Microsoft.Maui.Controls.Platform
 		{
 			var oldQuery = searchView.Query ?? string.Empty;
 			var newQuery = TextTransformUtilities.GetTransformedText(inputView.Text, inputView.TextTransform);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.SearchBar.UpdateText] {inputView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(inputView):x} transform={inputView.TextTransform} nativeLength={oldQuery.Length} resultLength={newQuery.Length} transformChangedInput={inputView.Text != newQuery} needsWrite={oldQuery != newQuery}");
 
 			if (oldQuery != newQuery)
 				searchView.SetQuery(newQuery, false);

@@ -298,6 +298,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				if (sender is MauiTextView platformView)
 				{
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.Editor.TextPropertySet] {VirtualView?.GetType().Name}#{(VirtualView is null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(VirtualView)):x} nativeLength={platformView.Text?.Length ?? -1} managedLength={VirtualView?.Text?.Length ?? -1} equal={platformView.Text == VirtualView?.Text}");
 					VirtualView?.UpdateText(platformView.Text);
 				}
 			}

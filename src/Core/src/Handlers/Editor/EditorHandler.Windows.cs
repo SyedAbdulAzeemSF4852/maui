@@ -93,8 +93,11 @@ namespace Microsoft.Maui.Handlers
 		public static void MapKeyboard(IEditorHandler handler, IEditor editor) =>
 			handler.PlatformView?.UpdateKeyboard(editor);
 
-		void OnTextChanged(object sender, TextChangedEventArgs args) =>
+		void OnTextChanged(object sender, TextChangedEventArgs args)
+		{
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.Editor.OnTextChanged] {VirtualView?.GetType().Name} native='{PlatformView?.Text}' managed='{VirtualView?.Text}'");
 			VirtualView?.UpdateText(PlatformView.Text);
+		}
 
 		void OnLostFocus(object? sender, RoutedEventArgs e) =>
 			VirtualView?.Completed();

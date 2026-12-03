@@ -185,6 +185,7 @@ namespace Microsoft.Maui.Controls
 
 		protected virtual void OnTextChanged(string oldValue, string newValue)
 		{
+			Debug.WriteLine($"[TextTransform30084][TextChanged] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} transform={TextTransform} old='{oldValue}' new='{newValue}'{Environment.NewLine}{Environment.StackTrace}");
 			TextChanged?.Invoke(this, new TextChangedEventArgs(oldValue, newValue));
 		}
 
@@ -312,7 +313,12 @@ namespace Microsoft.Maui.Controls
 		string ITextInput.Text
 		{
 			get => Text;
-			set => SetValue(TextProperty, value, SetterSpecificity.FromHandler);
+			set
+			{
+				Debug.WriteLine($"[TextTransform30084][InputView.Setter.Enter] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} transform={TextTransform} managed='{Text}' incoming='{value}' transformedIncoming='{UpdateFormsText(value, TextTransform)}' entryPassword={this is Entry { IsPassword: true }} keyboardPassword={Keyboard == Keyboard.Password} handler={Handler?.GetType().Name}");
+				SetValue(TextProperty, value, SetterSpecificity.FromHandler);
+				Debug.WriteLine($"[TextTransform30084][InputView.Setter.Exit] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} managed='{Text}'");
+			}
 		}
 
 		private protected override void OnBindablePropertySet(BindableProperty property, object original, object value, bool changed, bool willFirePropertyChanged)

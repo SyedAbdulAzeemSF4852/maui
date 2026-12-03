@@ -21,6 +21,7 @@ namespace Microsoft.Maui.Controls.Platform
 				inputView?.Text,
 				isPassword ? TextTransform.None : textTransform
 				);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.UpdateText] {inputView?.GetType().Name}#{(inputView is null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(inputView)):x} transform={textTransform} nativePassword={isPassword} focused={hasFocus} nativeLength={oldText.Length} resultLength={newText.Length} transformChangedInput={inputView?.Text != newText} needsWrite={oldText != newText}");
 
 			// Re-calculate the cursor offset position if the text was modified by a Converter.
 			// but if the text is being set by code, let's just move the cursor to the end.

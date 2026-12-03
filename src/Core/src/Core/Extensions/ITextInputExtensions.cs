@@ -21,8 +21,10 @@ namespace Microsoft.Maui
 			if (maxLength >= 0 && platformText.Length > maxLength)
 				platformText = platformText.Substring(0, maxLength);
 
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Core.UpdateText] {textInput.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textInput):x} managedLength={mauiText.Length} incomingLength={text?.Length ?? -1} clippedLength={platformText.Length} maxLength={maxLength} equal={mauiText == platformText}");
 			if (mauiText != platformText)
 				textInput.Text = platformText;
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Core.UpdateText.Exit] {textInput.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textInput):x} managedLength={textInput.Text?.Length ?? -1} managedEqualsPlatform={textInput.Text == platformText}");
 		}
 
 #if __IOS__
@@ -43,6 +45,7 @@ namespace Microsoft.Maui
 			var newLength = currLength + addLength - remLength;
 
 			var shouldChange = newLength <= textInput.MaxLength;
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Core.TextWithinMaxLength] {textInput.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textInput):x} currentLength={currLength} replacementLength={addLength} range={range.Location}:{range.Length} maxLength={textInput.MaxLength} accepted={shouldChange}");
 
 			// cut text when user is pasting a text longer that maxlength
 			if(!shouldChange && !string.IsNullOrWhiteSpace(replacementString) && replacementString!.Length >= textInput.MaxLength)

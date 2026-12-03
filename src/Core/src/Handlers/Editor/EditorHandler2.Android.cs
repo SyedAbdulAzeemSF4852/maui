@@ -184,6 +184,7 @@ public class EditorHandler2 : ViewHandler<IEditor, MauiMaterialEditText>
 	{
 		// Let the mapping know that the update is coming from changes to the platform control
 		DataFlowDirection = DataFlowDirection.FromPlatform;
+		System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.Editor2.OnTextChanged] {VirtualView?.GetType().Name} managed='{VirtualView?.Text}'");
 		VirtualView?.UpdateText(e);
 
 		// Reset to the default direction

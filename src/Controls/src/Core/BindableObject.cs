@@ -696,6 +696,10 @@ namespace Microsoft.Maui.Controls
 					context.DelayedSetters = delayQueue = new Queue<SetValueArgs>();
 
 				delayQueue.Enqueue(new SetValueArgs(property, context, value, currentlyApplying, attributes, specificity));
+#if DEBUG
+				if (this is InputView && ReferenceEquals(property, InputView.TextProperty))
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][BindableObject.QueueText] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} queuedLength={(value as string)?.Length ?? -1} queueCount={delayQueue.Count} fromHandler={specificity == SetterSpecificity.FromHandler}");
+#endif
 			}
 			else
 			{
@@ -725,6 +729,10 @@ namespace Microsoft.Maui.Controls
 			var specificityAndValue = context.Values.GetSpecificityAndValue();
 			var original = specificityAndValue.Value;
 			var originalSpecificity = specificityAndValue.Key;
+#if DEBUG
+			if (this is InputView && ReferenceEquals(property, InputView.TextProperty))
+				System.Diagnostics.Debug.WriteLine($"[TextTransform30084][BindableObject.ApplyText] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} oldLength={(original as string)?.Length ?? -1} newLength={(value as string)?.Length ?? -1} equal={string.Equals(original as string, value as string, StringComparison.Ordinal)} fromHandler={specificity == SetterSpecificity.FromHandler} applyingBinding={currentlyApplying} silent={silent}");
+#endif
 
 			//if the last value was set from handler, override it
 			if (specificity != SetterSpecificity.FromHandler
@@ -794,6 +802,10 @@ namespace Microsoft.Maui.Controls
 
 		private protected virtual void OnBindablePropertySet(BindableProperty property, object original, object value, bool didChange, bool willFirePropertyChanged)
 		{
+#if DEBUG
+			if (this is InputView && ReferenceEquals(property, InputView.TextProperty))
+				System.Diagnostics.Debug.WriteLine($"[TextTransform30084][BindableObject.NotifyText] {GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this):x} changed={didChange} notify={willFirePropertyChanged}");
+#endif
 			if (willFirePropertyChanged)
 			{
 				NotifyPropertyChanged(property);

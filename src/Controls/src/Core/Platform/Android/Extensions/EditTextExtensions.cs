@@ -37,6 +37,7 @@ namespace Microsoft.Maui.Controls.Platform
 			var newText = textElement.UpdateFormsText(text,
 				isPasswordEnabled ? TextTransform.None : textElement.TextTransform);
 
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.GetTexts] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} transform={textElement.TextTransform} nativePassword={isPasswordEnabled} inputType={inputType} nativeLength={oldText.Length} incomingLength={text?.Length ?? -1} resultLength={newText?.Length ?? -1} transformChangedInput={text != newText} needsWrite={oldText != newText}");
 			return (oldText, newText);
 		}
 
@@ -49,6 +50,7 @@ namespace Microsoft.Maui.Controls.Platform
 		static void UpdateText(EditText editText, string text, ITextElement textElement)
 		{
 			(var oldText, var newText) = GetTexts(editText, text, textElement);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.UpdateText] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} needsWrite={oldText != newText} selection={editText.SelectionStart}:{editText.SelectionEnd}");
 
 			if (oldText != newText)
 			{
@@ -71,6 +73,7 @@ namespace Microsoft.Maui.Controls.Platform
 		static void UpdateTextFromPlatform(EditText editText, string text, ITextElement textElement)
 		{
 			(var oldText, var newText) = GetTexts(editText, text, textElement);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.UpdateTextFromPlatform] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} needsWrite={oldText != newText} selection={editText.SelectionStart}:{editText.SelectionEnd}");
 
 			if (oldText != newText)
 			{

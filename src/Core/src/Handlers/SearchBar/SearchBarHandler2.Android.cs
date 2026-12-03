@@ -235,6 +235,7 @@ public class SearchBarHandler2 : ViewHandler<ISearchBar, MauiMaterialSearchBarTe
         }
 
         var newText = editText.Text ?? string.Empty;
+        System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.SearchBar2.OnTextChanged] {VirtualView.GetType().Name} native='{newText}' managed='{VirtualView.Text}'");
         VirtualView.UpdateText(newText);
 
         // Update clear button visibility based on text content

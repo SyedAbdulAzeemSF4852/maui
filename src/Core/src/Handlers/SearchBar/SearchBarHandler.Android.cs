@@ -213,6 +213,7 @@ namespace Microsoft.Maui.Handlers
 
 		void OnQueryTextChange(object? sender, QueryTextChangeEventArgs e)
 		{
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.SearchBar.OnQueryTextChange] {VirtualView.GetType().Name} native='{e.NewText}' managed='{VirtualView.Text}'");
 			VirtualView.UpdateText(e.NewText);
 			e.Handled = true;
 			// Typing always repositions the cursor; schedule a deferred cursor/selection read.

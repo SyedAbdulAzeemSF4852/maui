@@ -163,6 +163,7 @@ namespace Microsoft.Maui.Handlers
 			// Let the mapping know that the update is coming from changes to the platform control
 			DataFlowDirection = DataFlowDirection.FromPlatform;
 
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Android.Entry.OnTextChanged] {VirtualView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(VirtualView):x} native='{PlatformView?.Text}' managed='{VirtualView.Text}'");
 			VirtualView.UpdateText(e);
 
 			// Reset to the default direction

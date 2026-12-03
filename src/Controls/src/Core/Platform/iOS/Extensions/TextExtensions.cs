@@ -52,6 +52,7 @@ namespace Microsoft.Maui.Controls.Platform
 
 			var newText = textElement.UpdateFormsText(text,
 				textInput.GetSecureTextEntry() ? TextTransform.Default : textElement.TextTransform);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.UpdateText] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} transform={textElement.TextTransform} nativeSecure={textInput.GetSecureTextEntry()} editing={isEditing} nativeLength={oldText.Length} incomingLength={text?.Length ?? -1} resultLength={newText?.Length ?? -1} transformChangedInput={text != newText} needsWrite={oldText != newText}");
 
 			if (oldText != newText)
 				newTextLength = newText.Length;
@@ -63,6 +64,7 @@ namespace Microsoft.Maui.Controls.Platform
 				var cursorOffset = newTextLength - oldText.Length;
 				var cursorPosition = isEditing ? textInput.GetCursorPosition(cursorOffset) : newTextLength;
 
+				System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.NativeWrite.Begin] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} cursor={cursorPosition}");
 				if (textInput is UITextField tf)
 					tf.Text = newText;
 				else if (textInput is UITextView tv)
@@ -74,6 +76,7 @@ namespace Microsoft.Maui.Controls.Platform
 				var updatedTextLength = textInput.TextInRange(updatedTextRange)?.Length ?? 0;
 				cursorPosition = Math.Min(cursorPosition, updatedTextLength);
 				textInput.SetTextRange(cursorPosition, 0);
+				System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.NativeWrite.End] {textElement.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(textElement):x} nativeLength={updatedTextLength} cursor={cursorPosition}");
 			}
 		}
 

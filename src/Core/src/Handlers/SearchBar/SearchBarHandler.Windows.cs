@@ -195,6 +195,7 @@ namespace Microsoft.Maui.Handlers
 
 		void OnTextChanged(AutoSuggestBox? sender, AutoSuggestBoxTextChangedEventArgs e)
 		{
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.SearchBar.OnTextChanged] {VirtualView?.GetType().Name}#{(VirtualView is null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(VirtualView)):x} reason={e.Reason} managedLength={VirtualView?.Text?.Length ?? -1} nativeLength={sender?.Text?.Length ?? -1} equal={VirtualView?.Text == sender?.Text}");
 			if (e.Reason == AutoSuggestionBoxTextChangeReason.ProgrammaticChange)
 				return;
 

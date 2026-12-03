@@ -230,6 +230,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				if (sender is MauiTextField platformView && VirtualView is not null)
 				{
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.Entry.EditingChanged] {VirtualView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(VirtualView):x} nativeLength={platformView.Text?.Length ?? -1} managedLength={VirtualView.Text?.Length ?? -1} equal={platformView.Text == VirtualView.Text}");
 					// Update cursor position before updating text so that when TextChanged event fires,
 					// the CursorPosition property reflects the current native cursor position
 					VirtualView.UpdateCursorPosition(platformView.GetCursorPosition());
@@ -251,6 +252,7 @@ namespace Microsoft.Maui.Handlers
 			{
 				if (sender is MauiTextField platformView)
 				{
+					System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Apple.Entry.TextPropertySet] {VirtualView?.GetType().Name}#{(VirtualView is null ? 0 : System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(VirtualView)):x} nativeLength={platformView.Text?.Length ?? -1} managedLength={VirtualView?.Text?.Length ?? -1} equal={platformView.Text == VirtualView?.Text}");
 					VirtualView?.UpdateText(platformView.Text);
 				}
 			}

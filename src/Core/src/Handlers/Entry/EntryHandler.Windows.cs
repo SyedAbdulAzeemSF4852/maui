@@ -118,6 +118,7 @@ namespace Microsoft.Maui.Handlers
 
 		void OnPlatformTextChanged(object sender, TextChangedEventArgs args)
 		{
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.Entry.OnPlatformTextChanged] {VirtualView?.GetType().Name} native='{PlatformView?.Text}' managed='{VirtualView?.Text}' isPasswordBox={PlatformView is MauiPasswordTextBox}");
 			if (PlatformView is MauiPasswordTextBox passwordBox)
 				VirtualView?.UpdateText(passwordBox.Password);
 			else

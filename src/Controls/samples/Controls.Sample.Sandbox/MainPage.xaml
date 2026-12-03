@@ -1,3 +1,8 @@
 ﻿<ContentPage x:Class="Maui.Controls.Sample.MainPage"
              xmlns:local="clr-namespace:Maui.Controls.Sample">
+             <VerticalStackLayout Spacing="20" Margin="10">
+        <Entry Placeholder="This is an Entry..." TextTransform="Uppercase" TextChanged="Entry_TextChanged" />
+        <Editor Placeholder="This is an Editor..." TextTransform="Uppercase" TextChanged="Editor_TextChanged" />
+        <SearchBar Placeholder="This is a SearchBar..." TextTransform="Uppercase" TextChanged="SearchBar_TextChanged" />
+    </VerticalStackLayout>
 </ContentPage>

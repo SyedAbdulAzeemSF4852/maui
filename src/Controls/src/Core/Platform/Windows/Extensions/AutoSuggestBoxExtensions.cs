@@ -8,7 +8,9 @@ namespace Microsoft.Maui.Controls.Platform
 	{
 		public static void UpdateText(this AutoSuggestBox platformControl, InputView inputView)
 		{
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.SearchBar.NativeWrite.Begin] {inputView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(inputView):x} transform={inputView.TextTransform} managedLength={inputView.Text?.Length ?? -1} nativeLength={platformControl.Text?.Length ?? -1}");
 			platformControl.Text = TextTransformUtilities.GetTransformedText(inputView.Text, inputView.TextTransform);
+			System.Diagnostics.Debug.WriteLine($"[TextTransform30084][Windows.SearchBar.NativeWrite.End] {inputView.GetType().Name}#{System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(inputView):x} nativeLength={platformControl.Text?.Length ?? -1} nativeEqualsManaged={platformControl.Text == inputView.Text}");
 		}
 
 		internal static void UpdateSearchHandlerText(this AutoSuggestBox platformControl, SearchHandler searchHandler)
