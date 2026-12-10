@@ -12,8 +12,8 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button Name="Minus" Grid.Column="0" Content="-" />
-                        <Button Name="Plus" Grid.Column="1" Content="+" />
+                        <Button Name="Minus" Grid.Column="0" Content="-" AutomationProperties.Name="Decrement" />
+                        <Button Name="Plus" Grid.Column="1" Content="+" AutomationProperties.Name="Increment" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>

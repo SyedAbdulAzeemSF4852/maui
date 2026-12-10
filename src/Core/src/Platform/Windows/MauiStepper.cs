@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Resources;
 using Microsoft.Maui.Graphics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -17,8 +16,6 @@ namespace Microsoft.Maui.Platform
 {
 	public partial class MauiStepper : Control
 	{
-		static readonly ResourceManager StepperResources = new ResourceManager("Microsoft.Maui.Platform.Windows.StepperResources", typeof(MauiStepper).Assembly);
-
 		Button _plus;
 		Button _minus;
 		VisualStateCache _plusStateCache;
@@ -107,11 +104,6 @@ namespace Microsoft.Maui.Platform
 			_plus = GetTemplateChild("Plus") as Button;
 			if (_plus != null)
 			{
-				if (string.IsNullOrEmpty(AutomationProperties.GetName(_plus)))
-				{
-					AutomationProperties.SetName(_plus, StepperResources.GetString("Increment") ?? throw new InvalidOperationException("Missing Stepper resource 'Increment'."));
-				}
-
 				AutomationProperties.SetAutomationId(_plus, mauiStepperAutomationId + "Plus");
 				_plus.Click += OnPlusClicked;
 			}
@@ -119,11 +111,6 @@ namespace Microsoft.Maui.Platform
 			_minus = GetTemplateChild("Minus") as Button;
 			if (_minus != null)
 			{
-				if (string.IsNullOrEmpty(AutomationProperties.GetName(_minus)))
-				{
-					AutomationProperties.SetName(_minus, StepperResources.GetString("Decrement") ?? throw new InvalidOperationException("Missing Stepper resource 'Decrement'."));
-				}
-
 				AutomationProperties.SetAutomationId(_minus, mauiStepperAutomationId + "Minus");
 				_minus.Click += OnMinusClicked;
 			}
