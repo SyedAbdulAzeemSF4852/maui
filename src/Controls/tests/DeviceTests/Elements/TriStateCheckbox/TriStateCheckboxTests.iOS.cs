@@ -166,6 +166,65 @@ namespace Microsoft.Maui.DeviceTests
 		[InlineData("clear")]
 		[InlineData("replace")]
 		[InlineData("disconnect")]
+		public Task ObsoleteImageBackgroundCancelsPendingStream(string reset) =>
+			InvokeOnMainThreadAsync(async () =>
+			{
+				using var cleanup = new CancellationTokenSource();
+				var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+				var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+				var source = ImageSource.FromStream(async token =>
+				{
+					using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, cleanup.Token);
+					started.TrySetResult(token);
+					try
+					{
+						await Task.Delay(Timeout.Infinite, linked.Token);
+						return System.IO.Stream.Null;
+					}
+					finally
+					{
+						completed.TrySetResult(true);
+					}
+				});
+				var checkbox = new TriStateCheckbox();
+				var handler = (IElementHandler)CreateHandler<TriStateCheckboxHandler>(checkbox);
+				try
+				{
+					checkbox.Background = new ImageBrush(source);
+					var token = await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+					Assert.False(completed.Task.IsCompleted);
+
+					if (reset == "disconnect")
+					{
+						handler.DisconnectHandler();
+					}
+					else if (reset == "replace")
+					{
+						checkbox.Background = new SolidColorBrush(Colors.Blue);
+					}
+					else
+					{
+						checkbox.ClearValue(VisualElement.BackgroundProperty);
+					}
+
+					Assert.True(token.IsCancellationRequested);
+					await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+				}
+				finally
+				{
+					cleanup.Cancel();
+					handler.DisconnectHandler();
+					if (started.Task.IsCompletedSuccessfully)
+					{
+						await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+					}
+				}
+			});
+
+		[Theory]
+		[InlineData("clear")]
+		[InlineData("replace")]
+		[InlineData("disconnect")]
 		[InlineData("dispose")]
 		public Task LateImageBackgroundDoesNotOverwriteNewerBackground(string reset)
 		{

@@ -81,6 +81,65 @@ namespace Microsoft.Maui.DeviceTests
 			public bool? State { get; set; }
 		}
 
+		[Theory]
+		[InlineData("clear")]
+		[InlineData("replace")]
+		[InlineData("disconnect")]
+		public Task ObsoleteImageBackgroundCancelsPendingStream(string reset) =>
+			InvokeOnMainThreadAsync(async () =>
+			{
+				using var cleanup = new CancellationTokenSource();
+				var started = new TaskCompletionSource<CancellationToken>(TaskCreationOptions.RunContinuationsAsynchronously);
+				var completed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+				var source = ImageSource.FromStream(async token =>
+				{
+					using var linked = CancellationTokenSource.CreateLinkedTokenSource(token, cleanup.Token);
+					started.TrySetResult(token);
+					try
+					{
+						await Task.Delay(Timeout.Infinite, linked.Token);
+						return System.IO.Stream.Null;
+					}
+					finally
+					{
+						completed.TrySetResult(true);
+					}
+				});
+				var checkbox = new TriStateCheckbox();
+				var handler = (IElementHandler)CreateHandler<TriStateCheckboxHandler>(checkbox);
+				try
+				{
+					checkbox.Background = new ImageBrush(source);
+					var token = await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+					Assert.False(completed.Task.IsCompleted);
+
+					if (reset == "disconnect")
+					{
+						handler.DisconnectHandler();
+					}
+					else if (reset == "replace")
+					{
+						checkbox.Background = new SolidColorBrush(Graphics.Colors.Blue);
+					}
+					else
+					{
+						checkbox.ClearValue(VisualElement.BackgroundProperty);
+					}
+
+					Assert.True(token.IsCancellationRequested);
+					await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+				}
+				finally
+				{
+					cleanup.Cancel();
+					handler.DisconnectHandler();
+					if (started.Task.IsCompletedSuccessfully)
+					{
+						await completed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+					}
+				}
+			});
+
 #if ANDROID
 		[Theory]
 		[InlineData(nameof(ITriStateCheckbox.IsChecked))]
@@ -410,6 +469,67 @@ namespace Microsoft.Maui.DeviceTests
 				finally
 				{
 					handler.DisconnectHandler();
+				}
+			});
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public Task BackgroundCancellationDoesNotModifyDisconnectedPeer(bool reconnect)
+		{
+			RegisterDelayedBackgroundService();
+			return InvokeOnMainThreadAsync(async () =>
+			{
+				using var native = new CustomAndroidCheckBox(MauiMaterialContextThemeWrapper.Create(MauiContext.Context!, false));
+				using var original = new ColorDrawable(Color.Red);
+				using var obsolete = new ColorDrawable(Color.Green);
+				native.Background = original;
+				var checkbox = new TriStateCheckbox { Background = new SolidColorBrush(Graphics.Colors.Blue) };
+				var factory = TriStateCheckboxHandler.PlatformViewFactory;
+				TriStateCheckboxHandler.PlatformViewFactory = _ => native;
+				IElementHandler handler;
+				try
+				{
+					handler = CreateHandler<TriStateCheckboxHandler>(checkbox);
+				}
+				finally
+				{
+					TriStateCheckboxHandler.PlatformViewFactory = factory;
+				}
+
+				var delayed = new DelayedBackgroundSource();
+				try
+				{
+					checkbox.Background = new ImageBrush(delayed);
+					Assert.NotNull(delayed.LoadToken);
+					using var registration = delayed.LoadToken.Value.Register(() =>
+					{
+						handler.DisconnectHandler();
+						if (reconnect)
+						{
+							handler.SetVirtualView(new TriStateCheckbox());
+						}
+					});
+
+					checkbox.Background = new SolidColorBrush(Graphics.Colors.Yellow);
+
+					Assert.True(delayed.LoadToken.Value.IsCancellationRequested);
+					Assert.Same(original, native.Background);
+					if (reconnect)
+					{
+						Assert.NotNull(handler.PlatformView);
+						Assert.NotSame(native, handler.PlatformView);
+					}
+					else
+					{
+						Assert.Null(handler.PlatformView);
+					}
+				}
+				finally
+				{
+					handler.DisconnectHandler();
+					await delayed.CompleteAndWaitForDisposalAsync(obsolete);
 				}
 			});
 		}
