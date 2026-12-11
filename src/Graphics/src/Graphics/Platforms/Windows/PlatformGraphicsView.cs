@@ -129,6 +129,9 @@ namespace Microsoft.Maui.Graphics.Platform
 						Matrix3x2.CreateTranslation(_dirty.Width, 0));
 				}
 
+				// Anything applied above is the view's base transform: ResetTransform() returns here.
+				_canvas.CaptureBaseTransform();
+
 				_drawable.Draw(_canvas, _dirty);
 			}
 			finally

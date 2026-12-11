@@ -110,6 +110,9 @@ namespace Microsoft.Maui.Graphics.Platform
 			// back to exact pixel dimensions, avoiding both fractional dp values
 			// and sub-pixel gaps at view edges.
 			_scalingCanvas.Scale(_adjustedScaleX, _adjustedScaleY);
+			// The scale applied above is the view's base transform: ResetTransform() returns here.
+			_canvas.CaptureBaseTransform();
+			_scalingCanvas.CaptureBaseTransform();
 			dirtyRect.Width = _logicalWidth;
 			dirtyRect.Height = _logicalHeight;
 			_drawable.Draw(_scalingCanvas, dirtyRect);

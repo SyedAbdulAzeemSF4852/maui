@@ -1,1 +1,2 @@
 #nullable enable
+override Microsoft.Maui.Graphics.Skia.SkiaCanvas.PlatformSetTransform(System.Numerics.Matrix3x2 transform) -> void

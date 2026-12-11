@@ -199,6 +199,16 @@ namespace Microsoft.Maui.Graphics
 		ConcatenateTransform = 64,
 
 		/// <summary>
+		/// Replaces the current transformation with an absolute transformation matrix.
+		/// </summary>
+		SetTransform = 65,
+
+		/// <summary>
+		/// Resets the current transformation to identity.
+		/// </summary>
+		ResetTransform = 66,
+
+		/// <summary>
 		/// Sets shadow properties.
 		/// </summary>
 		Shadow = 70,

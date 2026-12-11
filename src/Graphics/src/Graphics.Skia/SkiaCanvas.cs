@@ -828,6 +828,13 @@ namespace Microsoft.Maui.Graphics.Skia
 			_canvas.Translate(tx * CurrentState.ScaleX, ty * CurrentState.ScaleY);
 		}
 
+		/// <summary>
+		/// Not supported by the Skia canvas.
+		/// </summary>
+		/// <exception cref="NotSupportedException">Always thrown.</exception>
+		protected override void PlatformSetTransform(Matrix3x2 transform) =>
+			throw new NotSupportedException($"{nameof(SkiaCanvas)} does not support {nameof(SetTransform)}.");
+
 		protected override void PlatformConcatenateTransform(Matrix3x2 transform)
 		{
 			var matrix = new SKMatrix();

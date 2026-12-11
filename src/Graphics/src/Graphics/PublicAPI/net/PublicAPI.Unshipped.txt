@@ -1,1 +1,12 @@
 #nullable enable
+Microsoft.Maui.Graphics.AbstractCanvas<TState>.ResetTransform() -> void
+Microsoft.Maui.Graphics.AbstractCanvas<TState>.SetTransform(System.Numerics.Matrix3x2 transform) -> void
+Microsoft.Maui.Graphics.ICanvas.ResetTransform() -> void
+Microsoft.Maui.Graphics.ICanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
+Microsoft.Maui.Graphics.PictureCanvas.ResetTransform() -> void
+Microsoft.Maui.Graphics.PictureCanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
+Microsoft.Maui.Graphics.PictureCommand.ResetTransform = 66 -> Microsoft.Maui.Graphics.PictureCommand
+Microsoft.Maui.Graphics.PictureCommand.SetTransform = 65 -> Microsoft.Maui.Graphics.PictureCommand
+Microsoft.Maui.Graphics.ScalingCanvas.ResetTransform() -> void
+Microsoft.Maui.Graphics.ScalingCanvas.SetTransform(System.Numerics.Matrix3x2 transform) -> void
+virtual Microsoft.Maui.Graphics.AbstractCanvas<TState>.PlatformSetTransform(System.Numerics.Matrix3x2 transform) -> void

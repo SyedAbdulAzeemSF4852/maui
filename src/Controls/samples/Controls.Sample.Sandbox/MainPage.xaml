@@ -1,3 +1,87 @@
 ﻿<ContentPage x:Class="Maui.Controls.Sample.MainPage"
-             xmlns:local="clr-namespace:Maui.Controls.Sample">
+             xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             Title="Canvas transforms"
+             BackgroundColor="#F3F4F6">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#111827" />
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="Stroke" Value="#CBD5E1" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style TargetType="GraphicsView">
+            <Setter Property="BackgroundColor" Value="White" />
+            <Setter Property="InputTransparent" Value="True" />
+        </Style>
+    </ContentPage.Resources>
+    <Grid>
+        <ScrollView>
+            <VerticalStackLayout Padding="16" Spacing="16" MaximumWidthRequest="700"
+                                 HorizontalOptions="Fill">
+                <Label Text="SetTransform / ResetTransform" FontSize="24" FontAttributes="Bold" />
+                <Label Text="Manual visual checks using the native GraphicsView canvas. Compare the drawings with the expected results below; this page does not automatically report a pass." />
+                <Label Text="Use a build containing the new APIs. Skia is not supported. An unsupported operation is displayed in red inside its drawing area." />
+                <Button Text="Redraw all scenarios" Clicked="OnRedrawClicked"
+                        AutomationId="RedrawTransformsButton" />
+
+                <Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="1. Replace versus accumulate" FontSize="18" FontAttributes="Bold" />
+                        <HorizontalStackLayout Spacing="8">
+                            <Switch x:Name="AbsoluteSwitch" IsToggled="True"
+                                    AutomationId="AbsoluteTransformSwitch" />
+                            <Label Text="Use SetTransform" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label Text="On: blue moves by d, then orange moves to 2d (replacement). Off: Translate adds the moves, so orange ends at 3d. The dashed outlines mark all three positions." />
+                        <GraphicsView x:Name="ReplacementView" HeightRequest="105"
+                                      AutomationId="ReplacementGraphicsView" />
+                        <Label x:Name="ReplacementResultLabel"
+                               Text="Expected: blue at d; orange at 2d." FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="2. Reset only the transform" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="Set a 1.5x scale and move right, draw, then ResetTransform and draw again. Fill color and stroke are assigned only once, before both drawings." />
+                        <GraphicsView x:Name="ResetView" HeightRequest="100"
+                                      AutomationId="ResetGraphicsView" />
+                        <Label Text="Expected: both squares have purple fill and borders. The left square is normal size; the right square is 1.5x larger. Each fits its dashed outline."
+                               FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="3. Save and restore" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="Translate right by 20 and SaveState. Replace the transform to draw orange on the right. RestoreState, then draw blue." />
+                        <GraphicsView x:Name="RestoreView" HeightRequest="90"
+                                      AutomationId="RestoreGraphicsView" />
+                        <Label Text="Expected: blue returns to x=20, not x=0 or the orange position. Both squares fit their dashed outlines."
+                               FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="4. Zoom / rotate with a fixed overlay" FontSize="18" FontAttributes="Bold" />
+                        <Label Text="SetTransform applies zoom and rotation to the grid. ResetTransform returns to view coordinates for the green overlay. The drawing is clipped to the inset frame." />
+                        <Label x:Name="ZoomValueLabel" Text="Zoom: 1.00x" />
+                        <Slider x:Name="ZoomSlider" Minimum="0.5" Maximum="2" Value="1"
+                                AutomationId="TransformZoomSlider" />
+                        <Label x:Name="RotationValueLabel" Text="Rotation: 0 degrees" />
+                        <Slider x:Name="RotationSlider" Minimum="-45" Maximum="45" Value="0"
+                                AutomationId="TransformRotationSlider" />
+                        <GraphicsView x:Name="OverlayView" HeightRequest="220"
+                                      AutomationId="OverlayGraphicsView" />
+                        <Label Text="Expected: the grid changes size and angle. The green overlay stays at the bottom, upright and the same size. Nothing draws outside the inset frame."
+                               FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentPage>

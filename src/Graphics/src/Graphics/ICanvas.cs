@@ -297,6 +297,38 @@ namespace Microsoft.Maui.Graphics
 		public void ConcatenateTransform(Matrix3x2 transform);
 
 		/// <summary>
+		/// Replaces the current transformation matrix with <paramref name="transform"/>.
+		/// </summary>
+		/// <remarks>
+		/// The matrix is applied relative to the canvas' base transform (the transform that was in effect when the
+		/// canvas was handed to the drawable, such as display scaling or right-to-left mirroring), so
+		/// <c>SetTransform(Matrix3x2.Identity)</c> is equivalent to <see cref="ResetTransform"/>.
+		/// Other canvas state (colors, font, stroke, alpha, shadow, clip) is not affected.
+		/// The transform is part of the state saved by <see cref="SaveState"/> and restored by <see cref="RestoreState"/>.
+		/// </remarks>
+		/// <param name="transform">The absolute affine transformation matrix to apply.</param>
+		/// <exception cref="System.NotSupportedException">The canvas implementation does not support replacing the transform.</exception>
+#if NETSTANDARD2_0
+		public void SetTransform(Matrix3x2 transform);
+#else
+		public void SetTransform(Matrix3x2 transform) =>
+			throw new System.NotSupportedException($"{GetType().Name} does not support {nameof(SetTransform)}.");
+#endif
+
+		/// <summary>
+		/// Resets the current transformation matrix to identity (the canvas' base transform).
+		/// </summary>
+		/// <remarks>
+		/// Other canvas state (colors, font, stroke, alpha, shadow, clip) is not affected.
+		/// </remarks>
+		/// <exception cref="System.NotSupportedException">The canvas implementation does not support replacing the transform.</exception>
+#if NETSTANDARD2_0
+		public void ResetTransform();
+#else
+		public void ResetTransform() => SetTransform(Matrix3x2.Identity);
+#endif
+
+		/// <summary>
 		/// Saves the current graphics state.
 		/// </summary>
 		public void SaveState();

@@ -17,6 +17,8 @@ namespace Microsoft.Maui.Graphics
 		private readonly Stack<float> _scaleYStack = new Stack<float>();
 		private float _scaleX = 1f;
 		private float _scaleY = 1f;
+		private float _baseScaleX = 1f;
+		private float _baseScaleY = 1f;
 
 		/// <summary>
 		/// Initializes a new instance of the <see cref="ScalingCanvas"/> class.
@@ -259,6 +261,37 @@ namespace Microsoft.Maui.Graphics
 			_canvas.ConcatenateTransform(transform);
 		}
 
+		/// <inheritdoc/>
+		public void SetTransform(Matrix3x2 transform)
+		{
+			// Coordinates forwarded to the wrapped canvas are pre-multiplied by the base scale, so the
+			// transform is conjugated by that scale to keep its translation and rotation in logical units.
+			var forwarded = transform;
+			if (_baseScaleX != 0 && _baseScaleY != 0)
+			{
+				forwarded = Matrix3x2.CreateScale(1 / _baseScaleX, 1 / _baseScaleY) *
+					transform *
+					Matrix3x2.CreateScale(_baseScaleX, _baseScaleY);
+			}
+
+			_canvas.SetTransform(forwarded);
+
+			_scaleX = _baseScaleX;
+			_scaleY = _baseScaleY;
+		}
+
+		/// <inheritdoc/>
+		public void ResetTransform() => SetTransform(Matrix3x2.Identity);
+
+		/// <summary>
+		/// Records the current scale as the base scale that <see cref="ResetTransform"/> returns to.
+		/// </summary>
+		internal void CaptureBaseTransform()
+		{
+			_baseScaleX = _scaleX;
+			_baseScaleY = _scaleY;
+		}
+
 		public void SaveState()
 		{
 			_canvas.SaveState();
@@ -273,6 +306,8 @@ namespace Microsoft.Maui.Graphics
 			_scaleYStack.Clear();
 			_scaleX = 1;
 			_scaleY = 1;
+			_baseScaleX = 1;
+			_baseScaleY = 1;
 		}
 
 		public bool RestoreState()

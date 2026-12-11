@@ -22,6 +22,7 @@ namespace Microsoft.Maui.Graphics
 		private readonly Stack<TState> _stateStack = new Stack<TState>();
 
 		private TState _currentState;
+		private Matrix3x2 _baseTransform = Matrix3x2.Identity;
 		private bool _limitStrokeScaling;
 		private float _strokeLimit = 1;
 		private bool _strokeDashPatternDirty;
@@ -223,6 +224,8 @@ namespace Microsoft.Maui.Graphics
 			_currentState = null;
 
 			_currentState = _stateService.CreateNew(this);
+
+			CaptureBaseTransform();
 		}
 
 		public abstract void SetShadow(SizeF offset, float blur, Color color);
@@ -308,6 +311,50 @@ namespace Microsoft.Maui.Graphics
 			_currentState.Transform = transform * _currentState.Transform;
 
 			PlatformConcatenateTransform(transform);
+		}
+
+		/// <inheritdoc/>
+		public void SetTransform(Matrix3x2 transform)
+		{
+			// The platform is updated first so implementations can still read the previous logical transform
+			// and so the logical state remains unchanged if the platform rejects the operation.
+			PlatformSetTransform(transform);
+
+			_currentState.Transform = transform * _baseTransform;
+		}
+
+		/// <inheritdoc/>
+		public void ResetTransform() => SetTransform(Matrix3x2.Identity);
+
+		/// <summary>
+		/// Replaces the platform transformation matrix so that it equals <paramref name="transform"/> applied on top of the canvas' base transform.
+		/// </summary>
+		/// <remarks>
+		/// The default implementation concatenates the inverse of the current transform with the requested one.
+		/// Derived classes should override this method when the platform can set its matrix directly.
+		/// </remarks>
+		/// <param name="transform">The absolute transformation matrix, relative to the canvas' base transform.</param>
+		/// <exception cref="InvalidOperationException">The current transform is not invertible.</exception>
+		protected virtual void PlatformSetTransform(Matrix3x2 transform)
+		{
+			if (!Matrix3x2.Invert(_currentState.Transform, out var inverse))
+				throw new InvalidOperationException("The current transform is not invertible, so it cannot be replaced.");
+
+			PlatformConcatenateTransform(transform * _baseTransform * inverse);
+		}
+
+		/// <summary>
+		/// Records the current transform as the canvas' base transform, which is what <see cref="ResetTransform"/> returns to.
+		/// Platform views call this after applying their own scaling or mirroring and before invoking the drawable.
+		/// </summary>
+		internal void CaptureBaseTransform()
+		{
+			_baseTransform = _currentState?.Transform ?? Matrix3x2.Identity;
+			PlatformCaptureBaseTransform();
+		}
+
+		internal virtual void PlatformCaptureBaseTransform()
+		{
 		}
 
 		public SizeF GetStringSize(string value, IFont font, float fontSize) =>

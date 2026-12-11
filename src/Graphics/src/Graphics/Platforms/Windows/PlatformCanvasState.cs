@@ -456,6 +456,12 @@ namespace Microsoft.Maui.Graphics.Platform
 			return Matrix = Matrix3x2.Multiply(Matrix, transform);
 		}
 
+		internal Matrix3x2 SetMatrix(Matrix3x2 matrix, float scale)
+		{
+			_scale = scale;
+			return Matrix = matrix;
+		}
+
 		public Matrix3x2 AppendScale(float tx, float ty)
 		{
 			_scale *= tx;

@@ -52,6 +52,8 @@ namespace Microsoft.Maui.Graphics.Platform
 		private global::Windows.Foundation.Size _size;
 
 		private bool _bitmapPatternFills;
+		private Matrix3x2 _baseMatrix = Matrix3x2.Identity;
+		private float _baseScale = 1;
 
 #if MAUI_GRAPHICS_WIN2D
 		public W2DCanvas()
@@ -706,6 +708,19 @@ namespace Microsoft.Maui.Graphics.Platform
 		protected override void PlatformConcatenateTransform(Matrix3x2 transform)
 		{
 			_session.Transform = CurrentState.AppendConcatenateTransform(transform);
+		}
+
+		protected override void PlatformSetTransform(Matrix3x2 transform)
+		{
+			var matrix = CurrentState.SetMatrix(transform * _baseMatrix, _baseScale * transform.GetLengthScale());
+			if (_session != null)
+				_session.Transform = matrix;
+		}
+
+		internal override void PlatformCaptureBaseTransform()
+		{
+			_baseMatrix = CurrentState?.Matrix ?? Matrix3x2.Identity;
+			_baseScale = CurrentState?.ActualScale ?? 1;
 		}
 
 		public void SetBlur(float blurRadius)

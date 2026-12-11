@@ -16,6 +16,9 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		private readonly Matrix _shaderMatrix = new Matrix();
 		private readonly PlatformCanvasStateService _stateService;
+		private Matrix _baseMatrix;
+		private float _baseScaleX = 1;
+		private float _baseScaleY = 1;
 
 		public PlatformCanvas(Context context = null)
 			: base(CreateStateService(out var stateService), new PlatformStringSizeService())
@@ -29,6 +32,8 @@ namespace Microsoft.Maui.Graphics.Platform
 
 		public override void Dispose()
 		{
+			_baseMatrix?.Dispose();
+			_baseMatrix = null;
 			_stateService.Dispose();
 			base.Dispose();
 		}
@@ -41,6 +46,7 @@ namespace Microsoft.Maui.Graphics.Platform
 				_canvas = null;
 				ResetState();
 				_canvas = value;
+				CaptureBaseTransform();
 			}
 		}
 
@@ -744,6 +750,34 @@ namespace Microsoft.Maui.Graphics.Platform
 #pragma warning restore CS0618 // getMatrix() method deprecated
 			matrix.PostConcat(transform.AsMatrix());
 			_canvas.Matrix = matrix;
+		}
+
+		protected override void PlatformSetTransform(Matrix3x2 transform)
+		{
+			using var matrix = _baseMatrix is not null ? new Matrix(_baseMatrix) : new Matrix();
+			using var userMatrix = transform.AsMatrix();
+			matrix.PreConcat(userMatrix);
+			_canvas.Matrix = matrix;
+
+			// The scale of the transform is applied by the native matrix, so the stroke/font
+			// scale tracked by the state goes back to the base scale instead of accumulating.
+			CurrentState.SetAbsoluteScale(_baseScaleX, _baseScaleY);
+		}
+
+		internal override void PlatformCaptureBaseTransform()
+		{
+			_baseMatrix?.Dispose();
+			_baseMatrix = null;
+
+			if (_canvas is not null)
+			{
+#pragma warning disable CS0618 // getMatrix() method deprecated in API 16 https://developer.android.com/reference/android/graphics/Canvas#getMatrix()
+				_baseMatrix = new Matrix(_canvas.Matrix);
+#pragma warning restore CS0618 // getMatrix() method deprecated
+			}
+
+			_baseScaleX = CurrentState?.ScaleX ?? 1;
+			_baseScaleY = CurrentState?.ScaleY ?? 1;
 		}
 
 		public override void SaveState()

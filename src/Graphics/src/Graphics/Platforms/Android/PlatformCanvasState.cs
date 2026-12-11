@@ -409,6 +409,15 @@ namespace Microsoft.Maui.Graphics.Platform
 			FontPaint.TextSize = _fontSize * _scaleX;
 		}
 
+		internal void SetAbsoluteScale(float sx, float sy)
+		{
+			_scaleX = sx;
+			_scaleY = sy;
+
+			StrokePaint.StrokeWidth = StrokeSize * _scaleX;
+			FontPaint.TextSize = _fontSize * _scaleX;
+		}
+
 		public void Reset(global::Android.Graphics.Paint aFontPaint, global::Android.Graphics.Paint aFillPaint, global::Android.Graphics.Paint aStrokePaint)
 		{
 			_fontPaint?.Dispose();
