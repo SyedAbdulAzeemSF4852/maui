@@ -148,6 +148,24 @@ namespace Microsoft.Maui.Handlers
 			}
 		}
 
+		internal static void MapFocus(ITimePickerHandler handler, ITimePicker timePicker, object? args)
+		{
+			if (handler.IsConnected() && handler is TimePickerHandler timePickerHandler)
+			{
+				ViewHandler.MapFocus(handler, timePicker, args);
+				timePickerHandler.ShowPickerDialog();
+			}
+		}
+
+		internal static void MapUnfocus(ITimePickerHandler handler, ITimePicker timePicker, object? args)
+		{
+			if (handler.IsConnected() && handler is TimePickerHandler timePickerHandler)
+			{
+				timePickerHandler.HidePickerDialog();
+				ViewHandler.MapUnfocus(handler, timePicker, args);
+			}
+		}
+
 		void ShowPickerDialog()
 		{
 			if (VirtualView is null)
@@ -178,6 +196,11 @@ namespace Microsoft.Maui.Handlers
 			{
 				VirtualView.IsOpen = true;
 			}
+
+			if (_dialog?.IsShowing == true)
+			{
+				VirtualView?.IsFocused = true;
+			}
 		}
 
 		void HidePickerDialog()
@@ -189,7 +212,8 @@ namespace Microsoft.Maui.Handlers
 			}
 
 			_dialog = null;
-			VirtualView.IsOpen = false;
+			VirtualView?.IsFocused = false;
+			VirtualView?.IsOpen = false;
 		}
 
 		void OnDialogDismiss(object? sender, EventArgs e)

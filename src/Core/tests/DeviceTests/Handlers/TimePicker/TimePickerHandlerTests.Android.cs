@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Android.App;
 using Android.Views;
+using Android.Widget;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Maui.DeviceTests.Stubs;
 using Microsoft.Maui.Graphics;
@@ -29,6 +31,56 @@ namespace Microsoft.Maui.DeviceTests
 		public void IsCustom24HourFormatDetectsCorrectly(string format, bool expected)
 		{
 			Assert.Equal(expected, TimePickerHandler.IsCustom24HourFormat(format));
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public Task TimePickerDialogTracksFocusOnAndroid(bool useMauiFocus)
+		{
+			return InvokeOnMainThreadAsync(async () =>
+			{
+				var timePicker = new TimePickerStub();
+				var handler = new DialogTrackingTimePickerHandler();
+				InitializeViewHandler(timePicker, handler);
+
+				var platformPicker = GetNativeTimePicker(handler);
+				using var host = new FrameLayout(platformPicker.Context) { FocusableInTouchMode = true };
+				host.AddView(platformPicker);
+
+				await host.AttachAndRun(async () =>
+				{
+					Assert.True(host.RequestFocus());
+					Assert.False(timePicker.IsFocused);
+
+					try
+					{
+						if (useMauiFocus)
+							Assert.True(timePicker.Focus());
+						else
+							Assert.True(platformPicker.PerformClick());
+
+						await AssertEventually(() => handler.Dialog?.IsShowing == true,
+							message: "The native time picker dialog did not open.");
+						var dialog = handler.Dialog;
+						Assert.NotNull(dialog);
+						Assert.True(timePicker.IsOpen);
+						Assert.True(timePicker.IsFocused);
+
+						if (useMauiFocus)
+							handler.Invoke(nameof(IView.Unfocus), null);
+						else
+							dialog.Cancel();
+
+						await AssertEventually(() => !dialog.IsShowing && !timePicker.IsOpen && !timePicker.IsFocused,
+							message: "The dialog should be closed and the picker should be unfocused.");
+					}
+					finally
+					{
+						handler.Dialog?.Dismiss();
+					}
+				});
+			});
 		}
 
 		[Fact(DisplayName = "CharacterSpacing Initializes Correctly")]
@@ -229,5 +281,15 @@ namespace Microsoft.Maui.DeviceTests
 			AColor currentTextColor = new AColor(currentTextColorInt);
 			return currentTextColor.ToColor();
 		}
+
+#nullable enable annotations
+		sealed class DialogTrackingTimePickerHandler : TimePickerHandler
+		{
+			public TimePickerDialog? Dialog { get; private set; }
+
+			protected override TimePickerDialog CreateTimePickerDialog(int hour, int minute) =>
+				Dialog = base.CreateTimePickerDialog(hour, minute);
+		}
+#nullable restore annotations
 	}
 }
